@@ -99,7 +99,10 @@ BEGIN
            ,@ApprovedIPDDayCount         INT
            ,@ApprovedICUDayCount         INT
            ,@DecisionReasonId            INT
-           ,@DecisionRemark              NVARCHAR(MAX);
+           ,@DecisionRemark              NVARCHAR(MAX)
+           ,@NetCaseAmount               DECIMAL(18, 2)
+           ,@EligibleAmount              DECIMAL(18, 2)
+           ,@ApprovedAmount              DECIMAL(18, 2);
 
     IF @RoundNo = 1
     BEGIN
@@ -142,6 +145,9 @@ BEGIN
 
     SELECT 
      @StandardMedicalExpenseId = StandardMedicalExpenseId
+     ,@NetCaseAmount = NetCaseAmount + @NetPaidAmount
+     ,@EligibleAmount = NetCaseAmount + @NetPaidAmount
+     ,@ApprovedAmount = NetCaseAmount + @NetPaidAmount
     FROM [core].[CaseItem]
     WHERE CaseItemId = @CaseItemId
 
@@ -241,9 +247,9 @@ BEGIN TRY
                ,@CaseAdjudicationId CaseAdjudicationId
                ,@StandardMedicalExpenseId StandardMedicalExpenseId
                ,@CaseItemId CaseItemId
-               ,@NetPaidAmount NetCaseAmount
-               ,@NetPaidAmount EligibleAmount
-               ,@NetPaidAmount ApprovedAmount
+               ,@NetCaseAmount NetCaseAmount
+               ,@EligibleAmount EligibleAmount
+               ,@ApprovedAmount ApprovedAmount
                ,0 NonCoveredAmount
                ,0 ExcessAmount
                ,NULL Remark
@@ -253,7 +259,7 @@ BEGIN TRY
                ,@UserId UpdatedByUserId
                ,@D2 UpdatedDate
     
-    IF @TotalNetPaidAmount IS NOT NULL OR @TotalNetPaidAmount <> 0
+    IF @TotalNetPaidAmount IS NOT NULL AND @TotalNetPaidAmount <> 0
     BEGIN
         INSERT INTO [process].[CaseAdjustment]
         (
