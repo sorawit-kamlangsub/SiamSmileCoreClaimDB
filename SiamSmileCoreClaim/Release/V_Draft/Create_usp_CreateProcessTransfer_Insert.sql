@@ -278,7 +278,7 @@ BEGIN TRY
             ,@CaseAdjudicationId    CaseAdjudicationId
             ,@D2                    AdjustmentDate
             ,@AdjustmentReasonId    AdjustmentReasonId
-            ,@NetPaidAmount         AdjustmentAmount
+            ,@TotalNetPaidAmount    AdjustmentAmount
             ,1                      IsActive
             ,@UserId                CreatedByUserId
             ,@D2                    CreatedDate
