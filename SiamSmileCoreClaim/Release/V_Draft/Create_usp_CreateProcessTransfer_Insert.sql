@@ -76,6 +76,7 @@ BEGIN
 
     DECLARE @ClaimId UNIQUEIDENTIFIER
            ,@VersionNo INT
+           ,@OldVersionNo INT
            ,@DecisionId                  INT
            ,@DecisionDate                DATETIME2(7)
            ,@ApprovedAdmissionDate       DATE
@@ -109,6 +110,7 @@ BEGIN
         SELECT 
           @ClaimId = [case].ClaimId
           ,@VersionNo = adju.VersionNo + 1
+          ,@OldVersionNo = adju.VersionNo
           ,@DecisionId               = adju.DecisionId
           ,@DecisionDate             = adju.DecisionDate
           ,@ApprovedAdmissionDate    = adju.ApprovedAdmissionDate
@@ -163,6 +165,7 @@ BEGIN TRY
         , [UpdatedByUserId] = @UserId
     FROM [process].[CaseAdjudication]
     WHERE [CaseId] = @CaseId
+    AND [VersionNo] = @OldVersionNo
     AND [IsActive] = 1
     AND [IsLatest] = 1
 
