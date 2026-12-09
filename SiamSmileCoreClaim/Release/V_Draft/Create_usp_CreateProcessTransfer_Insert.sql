@@ -158,7 +158,7 @@ BEGIN TRY
     BEGIN
 
     UPDATE [process].[CaseAdjudication]
-        SET [IsLatest] = 1
+        SET [IsLatest] = 0
         , [UpdatedDate] = @D2
         , [UpdatedByUserId] = @UserId
     FROM [process].[CaseAdjudication]
