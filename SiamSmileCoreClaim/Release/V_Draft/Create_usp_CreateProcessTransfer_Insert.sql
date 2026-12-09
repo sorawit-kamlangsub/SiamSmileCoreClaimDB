@@ -156,6 +156,16 @@ BEGIN TRY
 
     IF @RoundNo = 1
     BEGIN
+
+    UPDATE [process].[CaseAdjudication]
+        SET [IsLatest] = 1
+        , [UpdatedDate] = @D2
+        , [UpdatedByUserId] = @UserId
+    FROM [process].[CaseAdjudication]
+    WHERE [CaseId] = @CaseId
+    AND [IsActive] = 1
+    AND [IsLatest] = 1
+
      INSERT INTO [process].[CaseAdjudication]
                ([CaseAdjudicationId]
                ,[CaseId]
