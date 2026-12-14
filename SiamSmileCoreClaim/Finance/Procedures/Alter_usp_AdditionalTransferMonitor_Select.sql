@@ -11,7 +11,7 @@ GO
 /* 
    Update date: 
 */
--- Description:	Monitor รายการโอนเพิ่ม
+-- Description:	Monitor AdditionalTransfer
 -- =============================================
 ALTER PROCEDURE [finance].[usp_AdditionalTransferMonitor_Select] 
 /* Add the parameters for the stored procedure here
@@ -20,6 +20,9 @@ ALTER PROCEDURE [finance].[usp_AdditionalTransferMonitor_Select]
 	,@PaymentStatusId INT = NULL
 	,@IndexStart	INT = NULL
 	,@PageSize		INT = NULL
+	,@StartDate		DATETIME = NULL
+	,@EndDate		DATETIME = NULL
+	,@SearchTypeId	INT = NULL
 	,@SortField		NVARCHAR(MAX)	= NULL
 	,@OrderType		NVARCHAR(MAX)	= NULL
 	,@SearchDetail	NVARCHAR(MAX)	= NULL
@@ -33,6 +36,9 @@ BEGIN
 	IF @PageSize        IS NULL    SET @PageSize        = 10;
 	IF @SearchDetail    IS NULL    SET @SearchDetail    = ''; 
 -----------------------------------
+
+	DECLARE @DateFrom DATETIME2(7) = @StartDate
+          , @DateTo   DATETIME2(7) = DATEADD(DAY, 1, CONVERT(DATETIME2(7), @EndDate));
 
 	SELECT
 	 cc.CaseId 
@@ -96,6 +102,18 @@ BEGIN
 	AND pm.PaymentStatusId = @PaymentStatusId
 	AND(@BranchId IS NULL
       OR cl.CreatedByBranchId = @BranchId
+	)
+	AND (p.PaymentDate >= @DateFrom AND p.PaymentDate < @DateTo)
+	AND (
+		@SearchDetail IS NULL
+		OR
+		(
+			LEFT(@SearchDetail, 2) = 'CL' AND cl.ClaimNo = @SearchDetail
+		)
+		OR
+		(
+			LEFT(@SearchDetail, 2) = 'CC' AND cc.CaseNo  = @SearchDetail
+		)
 	)
 
 	ORDER BY 
