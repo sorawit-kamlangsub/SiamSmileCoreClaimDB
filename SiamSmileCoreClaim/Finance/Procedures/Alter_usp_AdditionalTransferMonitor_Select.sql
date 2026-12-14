@@ -103,7 +103,7 @@ BEGIN
 	AND(@BranchId IS NULL
       OR cl.CreatedByBranchId = @BranchId
 	)
-	AND (p.PaymentDate >= @DateFrom AND p.PaymentDate < @DateTo)
+	AND (pm.PaymentDate >= @DateFrom AND pm.PaymentDate < @DateTo)
 	AND (
 		@SearchDetail IS NULL
 		OR
