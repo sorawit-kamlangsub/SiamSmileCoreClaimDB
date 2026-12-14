@@ -10,9 +10,8 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "V_Draft", "V_Draft", "{61DA6B9E-91E8-4882-9C88-25D0193D9715}"
 	ProjectSection(SolutionItems) = preProject
 		Release\V_Draft\Create_usp_AdditionalTransferMonitor_Select.sql = Release\V_Draft\Create_usp_AdditionalTransferMonitor_Select.sql
-		Release\V_Draft\Create_usp_AdditionalTransfer_Core_Insert.sql = Release\V_Draft\Create_usp_AdditionalTransfer_Core_Insert.sql
-		Release\V_Draft\Create_usp_AdditionalTransfer_Insert.sql = Release\V_Draft\Create_usp_AdditionalTransfer_Insert.sql
 		Release\V_Draft\Create_usp_CasePayable_Insert.sql = Release\V_Draft\Create_usp_CasePayable_Insert.sql
+		Release\V_Draft\Create_usp_CreateProcessTransfer_Insert.sql = Release\V_Draft\Create_usp_CreateProcessTransfer_Insert.sql
 		Release\V_Draft\Create_usp_FailedPayTransferTransaction_Select.sql = Release\V_Draft\Create_usp_FailedPayTransferTransaction_Select.sql
 		Release\V_Draft\Create_usp_GenerateCodeBE_Yearly.sql = Release\V_Draft\Create_usp_GenerateCodeBE_Yearly.sql
 		Release\V_Draft\Create_usp_InquiryMonitor_Select.sql = Release\V_Draft\Create_usp_InquiryMonitor_Select.sql
@@ -26,7 +25,6 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Procedures", "Procedures", "{3D6AC054-DA18-417E-BD98-58EA9364D8B3}"
 	ProjectSection(SolutionItems) = preProject
 		Finance\Procedures\Alter_usp_AdditionalTransferMonitor_Select.sql = Finance\Procedures\Alter_usp_AdditionalTransferMonitor_Select.sql
-		Finance\Procedures\Alter_usp_AdditionalTransfer_Insert.sql = Finance\Procedures\Alter_usp_AdditionalTransfer_Insert.sql
 		Finance\Procedures\Alter_usp_CasePayable_Insert.sql = Finance\Procedures\Alter_usp_CasePayable_Insert.sql
 		Finance\Procedures\Alter_usp_FailedPayTransferTransaction_Select.sql = Finance\Procedures\Alter_usp_FailedPayTransferTransaction_Select.sql
 		Finance\Procedures\Alter_usp_InquiryMonitor_Select.sql = Finance\Procedures\Alter_usp_InquiryMonitor_Select.sql
@@ -66,7 +64,7 @@ Global
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{E2F11C40-31B2-F6BF-EDF1-F8536154594A}.Default|Default.ActiveCfg = Default
-		{7565488E-F1D4-41F3-ACE7-0BF9C5B61FCA}.Default|Default.ActiveCfg = Default
+		{286E1672-6A1D-4E95-9B0D-4AC7B934D214}.Default|Default.ActiveCfg = Default
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
