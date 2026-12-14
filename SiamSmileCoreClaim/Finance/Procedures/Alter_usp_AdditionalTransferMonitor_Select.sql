@@ -47,9 +47,9 @@ BEGIN
 	 ,cc.CaseNo 
 	 ,cl.CreatedDate
 	 ,cl.CustomerName
-	 ,NULL						[BranchName]
-	 ,pms.PaymentStatusNameTH
-	 ,NULL						Remark
+	 ,''						[BranchName]
+	 ,pms.PaymentStatusNameTH	PaymentStatusNameTH
+	 ,''						Remark
 	 ,rs.TotalNetPaidAmount
 	 ,pm.TotalNetPaidAmount		AddPayAmount
 	 ,COUNT(cc.CaseId) OVER()   TotalCount
@@ -99,21 +99,13 @@ BEGIN
 	AND cc.IsActive = 1
 	AND cl.IsActive = 1
 	AND pm.PaymentTypeId = 4
-	AND pm.PaymentStatusId = @PaymentStatusId
-	AND(@BranchId IS NULL
-      OR cl.CreatedByBranchId = @BranchId
-	)
+	AND (@PaymentStatusId IS NULL OR @PaymentStatusId = 0 OR pm.PaymentStatusId = @PaymentStatusId)
+	AND(@BranchId IS NULL OR @BranchId = 0 OR cl.CreatedByBranchId = @BranchId)
 	AND (pm.PaymentDate >= @DateFrom AND pm.PaymentDate < @DateTo)
 	AND (
-		@SearchDetail IS NULL
-		OR
-		(
-			LEFT(@SearchDetail, 2) = 'CL' AND cl.ClaimNo = @SearchDetail
-		)
-		OR
-		(
-			LEFT(@SearchDetail, 2) = 'CC' AND cc.CaseNo  = @SearchDetail
-		)
+		@SearchDetail = N''
+		OR (LEFT(@SearchDetail,2) = N'CL' AND cl.ClaimNo = @SearchDetail)
+		OR (LEFT(@SearchDetail,2) = N'CC' AND cc.CaseNo = @SearchDetail)
 	)
 
 	ORDER BY 
