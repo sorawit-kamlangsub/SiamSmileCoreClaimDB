@@ -89,8 +89,7 @@ BEGIN
              OrganizeId
              ,OrganizeName
             FROM ext.Organize 
-            WHERE IsActive = 1
-            AND OrganizeTypeId = 5
+            WHERE OrganizeTypeId = 5
         ) org
             ON bfc.BankId = org.OrganizeId
         WHERE bfc.CaseId = @CaseId
