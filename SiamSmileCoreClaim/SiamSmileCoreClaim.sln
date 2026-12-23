@@ -64,7 +64,7 @@ Global
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{E2F11C40-31B2-F6BF-EDF1-F8536154594A}.Default|Default.ActiveCfg = Default
-		{2E64EC78-4EA4-4595-BB98-2D120E2C353C}.Default|Default.ActiveCfg = Default
+		{B3D65F3C-2A13-40CC-AEEF-9613DFD7B443}.Default|Default.ActiveCfg = Default
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

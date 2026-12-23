@@ -107,7 +107,7 @@ BEGIN
 
     IF @RoundNo = 1
     BEGIN
-        SELECT 
+        SELECT TOP(1)
           @ClaimId = [case].ClaimId
           ,@VersionNo = adju.VersionNo + 1
           ,@OldVersionNo = adju.VersionNo
@@ -117,10 +117,10 @@ BEGIN
           ,@ApprovedAdmissionTime    = adju.ApprovedAdmissionTime
           ,@ApprovedDischargeDate    = adju.ApprovedDischargeDate
           ,@ApprovedDischargeTime    = adju.ApprovedDischargeTime
-          ,@CoveredAmount            = adju.CoveredAmount
+          ,@CoveredAmount            = adju.CoveredAmount + @NetPaidAmount
           ,@NonCoveredAmount         = adju.NonCoveredAmount
           ,@CompensateAmount         = adju.CompensateAmount
-          ,@ApprovedMedicalAmount    = adju.ApprovedMedicalAmount
+          ,@ApprovedMedicalAmount    = adju.ApprovedMedicalAmount + @NetPaidAmount
           ,@ApprovedCompensateAmount = adju.ApprovedCompensateAmount
           ,@PatientPayAmount         = adju.PatientPayAmount
           ,@IsExgratia               = adju.IsExgratia
@@ -139,6 +139,7 @@ BEGIN
         INNER JOIN core.[Case] [case]
             ON adju.CaseId = [case].CaseId
         WHERE adju.CaseId = @CaseId
+        ORDER BY adju.VersionNo DESC
 
     SET @CaseAdjustmentId = NEWID();
     SET @CaseAdjudicationId = NEWID();
@@ -165,9 +166,7 @@ BEGIN TRY
         , [UpdatedByUserId] = @UserId
     FROM [process].[CaseAdjudication]
     WHERE [CaseId] = @CaseId
-    AND [VersionNo] = @OldVersionNo
     AND [IsActive] = 1
-    AND [IsLatest] = 1
 
      INSERT INTO [process].[CaseAdjudication]
                ([CaseAdjudicationId]
