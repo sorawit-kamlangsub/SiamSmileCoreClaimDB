@@ -21,13 +21,12 @@ ALTER PROCEDURE [finance].[usp_CreateProcessTransfer_Insert]
  comment if not receive parameter*/
 			@AdjustmentReasonId INT
             ,@AdjustmentTypeId INT
-            ,@CaseItemId UNIQUEIDENTIFIER
+            ,@CaseItemReceiveRoundId UNIQUEIDENTIFIER
             ,@CaseRefundId UNIQUEIDENTIFIER
             ,@NetPaidAmount DECIMAL(16,2)
             ,@CaseId UNIQUEIDENTIFIER
             ,@UserId INT
             ,@Remark NVARCHAR(500)
-            ,@RoundNo INT
             ,@TotalNetPaidAmount DECIMAL(16,2)
 AS
 BEGIN
@@ -36,15 +35,14 @@ BEGIN
 
 /*Test Zone
 			DECLARE
-            @AdjustmentReasonId INT
+			@AdjustmentReasonId INT
             ,@AdjustmentTypeId INT
-            ,@CaseItemId UNIQUEIDENTIFIER
+            ,@CaseItemReceiveRoundId UNIQUEIDENTIFIER
             ,@CaseRefundId UNIQUEIDENTIFIER
             ,@NetPaidAmount DECIMAL(16,2)
             ,@CaseId UNIQUEIDENTIFIER
             ,@UserId INT
             ,@Remark NVARCHAR(500)
-            ,@RoundNo INT
             ,@TotalNetPaidAmount DECIMAL(16,2)
 */
 
@@ -72,7 +70,16 @@ BEGIN
 /* Setup Data*/
     DECLARE @CaseAdjustmentId UNIQUEIDENTIFIER; 
     DECLARE @CaseAdjudicationId UNIQUEIDENTIFIER
-    DECLARE @StandardMedicalExpenseId INT;
+    DECLARE @CaseItems TABLE
+    (
+        CaseItemId                      UNIQUEIDENTIFIER NULL,
+        StandardMedicalExpenseId        INT NULL,
+        NetCaseAmount                   DECIMAL(18,2) NULL,
+        EligibleAmount                  DECIMAL(18,2) NULL,
+        NonCoveredAmount                DECIMAL(18,2) NULL,
+        ExcessAmount                    DECIMAL(18,2) NULL,
+        CaseItemReceiveRoundId          UNIQUEIDENTIFIER NULL
+    );
 
     DECLARE @ClaimId UNIQUEIDENTIFIER
            ,@VersionNo INT
@@ -105,60 +112,69 @@ BEGIN
            ,@EligibleAmount              DECIMAL(18, 2)
            ,@ApprovedAmount              DECIMAL(18, 2);
 
-    IF @RoundNo = 1
-    BEGIN
-        SELECT TOP(1)
-             @ClaimId                  = [case].ClaimId
-            ,@VersionNo                = adju.VersionNo + 1
-            ,@OldVersionNo             = adju.VersionNo
-            ,@DecisionId               = adju.DecisionId
-            ,@DecisionDate             = adju.DecisionDate
-            ,@ApprovedAdmissionDate    = adju.ApprovedAdmissionDate
-            ,@ApprovedAdmissionTime    = adju.ApprovedAdmissionTime
-            ,@ApprovedDischargeDate    = adju.ApprovedDischargeDate
-            ,@ApprovedDischargeTime    = adju.ApprovedDischargeTime
-            ,@CoveredAmount            = IIF(adju.CoveredAmount <> 0, adju.CoveredAmount + @NetPaidAmount, adju.CoveredAmount)
-            ,@NonCoveredAmount         = IIF(adju.NonCoveredAmount <> 0, adju.NonCoveredAmount + @NetPaidAmount, adju.NonCoveredAmount)
-            ,@CompensateAmount         = IIF(adju.CompensateAmount <> 0, adju.CompensateAmount + @NetPaidAmount, adju.CompensateAmount)
-            ,@ApprovedMedicalAmount    = IIF(adju.ApprovedMedicalAmount <> 0, adju.ApprovedMedicalAmount + @NetPaidAmount, adju.ApprovedMedicalAmount)
-            ,@ApprovedCompensateAmount = IIF(adju.ApprovedCompensateAmount <> 0, adju.ApprovedCompensateAmount + @NetPaidAmount, adju.ApprovedCompensateAmount)
-            ,@PatientPayAmount         = IIF(adju.PatientPayAmount <> 0, adju.PatientPayAmount + @NetPaidAmount, adju.PatientPayAmount)
-            ,@IsExgratia               = adju.IsExgratia
-            ,@ExgratiaAmount           = IIF(adju.ExgratiaAmount <> 0, adju.ExgratiaAmount + @NetPaidAmount, adju.ExgratiaAmount)
-            ,@DeductibleAmount         = IIF(adju.DeductibleAmount <> 0, adju.DeductibleAmount + @NetPaidAmount, adju.DeductibleAmount)
-            ,@CoPayAmount              = IIF(adju.CoPayAmount <> 0, adju.CoPayAmount + @NetPaidAmount, adju.CoPayAmount)
-            ,@CoInsuranceAmount        = IIF(adju.CoInsuranceAmount <> 0, adju.CoInsuranceAmount + @NetPaidAmount, adju.CoInsuranceAmount)
-            ,@RejectReasonId           = adju.RejectReasonId
-            ,@RejectDate               = adju.RejectDate
-            ,@IsLatest                 = adju.IsLatest
-            ,@ApprovedIPDDayCount      = adju.ApprovedIPDDayCount
-            ,@ApprovedICUDayCount      = adju.ApprovedICUDayCount
-            ,@DecisionReasonId         = adju.DecisionReasonId
-            ,@DecisionRemark           = adju.DecisionRemark
-        FROM process.CaseAdjudication adju
-        INNER JOIN core.[Case] [case]
-            ON adju.CaseId = [case].CaseId
-        WHERE adju.CaseId = @CaseId
-        ORDER BY adju.VersionNo DESC
+    SELECT TOP(1)
+         @ClaimId                  = [case].ClaimId
+        ,@VersionNo                = adju.VersionNo + 1
+        ,@OldVersionNo             = adju.VersionNo
+        ,@DecisionId               = adju.DecisionId
+        ,@DecisionDate             = adju.DecisionDate
+        ,@ApprovedAdmissionDate    = adju.ApprovedAdmissionDate
+        ,@ApprovedAdmissionTime    = adju.ApprovedAdmissionTime
+        ,@ApprovedDischargeDate    = adju.ApprovedDischargeDate
+        ,@ApprovedDischargeTime    = adju.ApprovedDischargeTime
+        ,@CoveredAmount            = IIF(adju.CoveredAmount <> 0, adju.CoveredAmount + @NetPaidAmount, adju.CoveredAmount)
+        ,@NonCoveredAmount         = adju.NonCoveredAmount
+        ,@CompensateAmount         = IIF(adju.CompensateAmount <> 0, adju.CompensateAmount + @NetPaidAmount, adju.CompensateAmount)
+        ,@ApprovedMedicalAmount    = IIF(adju.ApprovedMedicalAmount <> 0, adju.ApprovedMedicalAmount + @NetPaidAmount, adju.ApprovedMedicalAmount)
+        ,@ApprovedCompensateAmount = IIF(adju.ApprovedCompensateAmount <> 0, adju.ApprovedCompensateAmount + @NetPaidAmount, adju.ApprovedCompensateAmount)
+        ,@PatientPayAmount         = adju.PatientPayAmount
+        ,@IsExgratia               = adju.IsExgratia
+        ,@ExgratiaAmount           = adju.ExgratiaAmount
+        ,@DeductibleAmount         = adju.DeductibleAmount
+        ,@CoPayAmount              = adju.CoPayAmount
+        ,@CoInsuranceAmount        = adju.CoInsuranceAmount
+        ,@RejectReasonId           = adju.RejectReasonId
+        ,@RejectDate               = adju.RejectDate
+        ,@IsLatest                 = adju.IsLatest
+        ,@ApprovedIPDDayCount      = adju.ApprovedIPDDayCount
+        ,@ApprovedICUDayCount      = adju.ApprovedICUDayCount
+        ,@DecisionReasonId         = adju.DecisionReasonId
+        ,@DecisionRemark           = adju.DecisionRemark
+    FROM process.CaseAdjudication adju
+    INNER JOIN core.[Case] [case]
+        ON adju.CaseId = [case].CaseId
+    WHERE adju.CaseId = @CaseId
+    ORDER BY adju.VersionNo DESC
 
-    SET @CaseAdjustmentId = NEWID();
+    INSERT INTO @CaseItems
+    (
+        CaseItemId,
+        StandardMedicalExpenseId,
+        NetCaseAmount,
+        EligibleAmount,
+        NonCoveredAmount,
+        ExcessAmount,
+        CaseItemReceiveRoundId
+    )
+    SELECT
+        ci.CaseItemId,
+        ci.StandardMedicalExpenseId,
+        ci.NetCaseAmount                       NetCaseAmount,
+        adjuItem.EligibleAmount                EligibleAmount,
+        adjuItem.NonCoveredAmount              NonCoveredAmount,
+        adjuItem.ExcessAmount                  ExcessAmount,
+        ci.CaseItemReceiveRoundId
+    FROM [core].[CaseItem] ci
+        LEFT JOIN [process].[CaseItemAdjudication] adjuItem
+            ON ci.CaseItemId = adjuItem.CaseItemId
+    WHERE ci.CaseId = @CaseId
+        AND ci.CaseItemReceiveRoundId = @CaseItemReceiveRoundId;
+    
     SET @CaseAdjudicationId = NEWID();
-
-    END;
-
-    SELECT 
-     @StandardMedicalExpenseId = StandardMedicalExpenseId
-     ,@NetCaseAmount = NetCaseAmount + @NetPaidAmount
-     ,@EligibleAmount = NetCaseAmount + @NetPaidAmount
-     ,@ApprovedAmount = NetCaseAmount + @NetPaidAmount
-    FROM [core].[CaseItem]
-    WHERE CaseItemId = @CaseItemId
+    SET @CaseAdjustmentId = NEWID();
 
 BEGIN TRY
 	BEGIN TRANSACTION
-
-    IF @RoundNo = 1
-    BEGIN
 
     UPDATE [process].[CaseAdjudication]
         SET [IsLatest] = 0
@@ -230,13 +246,12 @@ BEGIN TRY
             ,@ApprovedICUDayCount                           [ApprovedICUDayCount]
             ,@DecisionReasonId                              [DecisionReasonId]
             ,@DecisionRemark                                [DecisionRemark]
-            ,NULL                                           [Remark]   
+            ,@Remark                                        [Remark]   
             ,1                                              [IsActive]
             ,@UserId                                        [CreatedByUserId]
             ,@D2                                            [CreatedDate]
             ,@UserId                                        [UpdatedByUserId]
             ,@D2                                            [UpdatedDate]
-    END;
 
     INSERT INTO [process].[CaseItemAdjudication]
                ([CaseItemAdjudicationId]
@@ -257,19 +272,20 @@ BEGIN TRY
          SELECT
                NEWID() CaseItemAdjudicationId
                ,@CaseAdjudicationId CaseAdjudicationId
-               ,@StandardMedicalExpenseId StandardMedicalExpenseId
-               ,@CaseItemId CaseItemId
-               ,@NetCaseAmount NetCaseAmount
-               ,@EligibleAmount EligibleAmount
-               ,@ApprovedAmount ApprovedAmount
-               ,0 NonCoveredAmount
-               ,0 ExcessAmount
-               ,NULL Remark
+               ,StandardMedicalExpenseId
+               ,CaseItemId
+               ,NetCaseAmount   NetCaseAmount
+               ,EligibleAmount               
+               ,NetCaseAmount   ApprovedAmount
+               ,NonCoveredAmount
+               ,ExcessAmount
+               ,@Remark         Remark
                ,1 IsActive
-               ,@UserId CreatedByUserId
+               ,@UserId         CreatedByUserId
                ,@D2 CreatedDate
-               ,@UserId UpdatedByUserId
+               ,@UserId         UpdatedByUserId
                ,@D2 UpdatedDate
+        FROM @CaseItems
     
     IF @TotalNetPaidAmount IS NOT NULL AND @TotalNetPaidAmount <> 0
     BEGIN
